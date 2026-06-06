@@ -1,17 +1,20 @@
-# Certificates — never push these!
+# Certificates
 src/certs/
 
-# Raw data files (too large)
+# Environment variables
+.env
+
+# Raw large data files
 data/Plant_1_Generation_Data.csv
 data/Plant_1_Weather_Sensor_Data.csv
 data/processed_data.csv
 data/fault_records.csv
-
-# Plots
 data/*.png
 
-# Environment
-.env
-venv/
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Python
 __pycache__/
 *.pyc
+venv/

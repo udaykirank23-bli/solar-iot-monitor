@@ -16,8 +16,11 @@ CA_FILE = CERTS_DIR + "AmazonRootCA1.pem"
 CERT_FILE = CERTS_DIR + "certificate.pem.crt"
 KEY_FILE = CERTS_DIR + "private.pem.key"
 
-# Load processed data
-df = pd.read_csv("data/processed_data.csv")
+# Load real Growatt data
+df = pd.read_csv("data/real_processed_data.csv")
+df['Time'] = pd.to_datetime(df['Time'])
+
+print(f"Loaded {len(df)} real Growatt readings")
 
 # MQTT callbacks
 def on_connect(client, userdata, flags, rc):
@@ -49,20 +52,27 @@ client.loop_start()
 time.sleep(2)
 
 # Publish rows one by one
-print(f"Publishing {len(df)} readings to AWS IoT Core...")
+print(f"Publishing {len(df)} real Growatt readings to AWS IoT Core...")
 for i, row in df.iterrows():
     payload = {
-        "timestamp": str(row['DATE_TIME']),
-        "source_key": row['SOURCE_KEY'],
-        "dc_power": row['DC_POWER'],
-        "ac_power": row['AC_POWER'],
-        "performance_ratio": row['PERFORMANCE_RATIO'],
-        "dc_ac_efficiency": row['DC_AC_EFFICIENCY'],
-        "anomaly": int(row['ANOMALY'])
+        "timestamp": str(row['Time']),
+        "inverter_id": "5025KMTV256W0044",
+        "plant": "25kWp GK Ramaiah",
+        "v_mppt1": float(row['V_MPPT1']),
+        "v_mppt2": float(row['V_MPPT2']),
+        "i_mppt1": float(row['I_MPPT1']),
+        "i_mppt2": float(row['I_MPPT2']),
+        "power_w": float(row['Power_W']),
+        "temperature": float(row['Temperature']),
+        "v_imbalance": float(row['V_imbalance_12']),
+        "i_imbalance": float(row['I_imbalance_12']),
+        "anomaly": int(row['ANOMALY']),
+        "fault_type": str(row['FAULT_TYPE'])
     }
+    
     client.publish(TOPIC, json.dumps(payload), qos=1)
-    print(f"Row {i+1}: {payload['timestamp']} | Anomaly: {payload['anomaly']}")
-    time.sleep(0.5)  # 0.5 second delay between messages
+    print(f"Row {i+1}: {payload['timestamp']} | Fault: {payload['fault_type']}")
+    time.sleep(0.3)
 
 client.loop_stop()
 client.disconnect()
